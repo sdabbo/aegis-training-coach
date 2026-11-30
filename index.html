@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Aegis · Training plan & coach</title>
+    <meta name="description" content="Training plans that adapt to your Strava activities, with a coach you can chat with." />
+    <meta property="og:title" content="Aegis · Training plan & coach" />
+    <meta property="og:description" content="Training plans that adapt to your Strava activities, with a coach you can chat with." />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Installed on iPhone: home-screen icon, full-screen app, title under the icon -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Aegis" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Splash: on screen from the first paint, before the app's code has loaded, until the app has its data
+         (see src/lib/splash.ts). Installed, it carries on from the phone's own launch screen, which shows the
+         manifest's background color and icon: the ridge draws itself, then a runner goes out and back over the
+         summit while the app loads. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #f6f6f4;
+        transition: opacity 280ms ease;
+      }
+      .splash-mark {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        transition: transform 280ms ease;
+        animation: splash-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .splash-ridge {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+        animation: splash-draw 750ms 120ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      }
+      /* The ridge in the 96px mark (the icon's 32 units, times 3), run out and back */
+      .splash-runner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #7c9cff;
+        offset-path: path('M21 67.5 L39.6 33 L51.9 54.9 L59.1 43.2 L75 67.5');
+        offset-rotate: 0deg;
+        opacity: 0;
+        animation:
+          splash-show 200ms 900ms forwards,
+          splash-run 1.3s 900ms cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+      }
+      .splash-name {
+        font: 600 20px/1 Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+        letter-spacing: -0.01em;
+        color: #1b1a18;
+        opacity: 0;
+        animation: splash-rise 420ms 380ms ease-out forwards;
+      }
+      @media (prefers-color-scheme: dark) {
+        #splash { background: #111214; }
+        .splash-name { color: #ededeb; }
+      }
+      @media (display-mode: standalone) {
+        #splash { background: #18191c; }
+        .splash-name { color: #ededeb; }
+      }
+      #splash.splash-out { opacity: 0; pointer-events: none; }
+      #splash.splash-out .splash-mark { transform: scale(1.08); }
+      @keyframes splash-in { from { opacity: 0; transform: scale(0.9); } }
+      @keyframes splash-draw { to { stroke-dashoffset: 0; } }
+      @keyframes splash-show { to { opacity: 1; } }
+      @keyframes splash-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+      @keyframes splash-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-mark, .splash-name { animation: none; opacity: 1; }
+        .splash-ridge { animation: none; stroke-dashoffset: 0; }
+        .splash-runner { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true">
+      <div class="splash-mark">
+        <svg viewBox="0 0 32 32" width="96" height="96">
+          <rect width="32" height="32" rx="8" fill="#1b1a18" />
+          <path
+            class="splash-ridge"
+            d="M7 22.5 13.2 11l4.1 7.3 2.4-3.9L25 22.5"
+            pathLength="100"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div class="splash-runner"></div>
+      </div>
+      <div class="splash-name">Aegis</div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

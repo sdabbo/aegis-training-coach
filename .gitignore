@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Runtime user databases (written by the server; may contain Strava tokens)
+data/
+dist-server/

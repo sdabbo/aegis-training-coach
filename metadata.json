@@ -1,0 +1,6 @@
+{
+  "name": "Aegis Endurance - AI Coach & Strava Sync",
+  "description": "Adaptive AI endurance coaching integrated with Strava activities, dynamic training plan generation, calendar sync, and smart workout day swapping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

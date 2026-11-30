@@ -1,0 +1,14 @@
+# What `gcloud run deploy --source` does not upload to Cloud Build
+.gcloudignore
+.git/
+.gitignore
+.claude/
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+dist/
+dist-server/
+coverage/
+*.log

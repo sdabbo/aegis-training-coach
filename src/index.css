@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Components use only these semantic colors (bg-canvas, text-ink-2, border-line, ...),
+  so light and dark mode are defined once, here.
+*/
+:root {
+  color-scheme: light;
+
+  --canvas: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f1f1ee;
+  --surface-3: #e9e8e4;
+  --line: #e6e4df;
+  --line-strong: #d4d1ca;
+
+  --ink: #1b1a18;
+  --ink-2: #57534e;
+  --ink-3: #8a857d;
+
+  --primary: #1b1a18;
+  --primary-hover: #3a3834;
+  --primary-fg: #ffffff;
+
+  --accent: #2e5bd8;
+  --accent-soft: #e9eefc;
+  --accent-ink: #2347b0;
+
+  --success: #2b8a3e;
+  --warning: #c26d03;
+  --danger: #c92a2a;
+
+  --strava: #fc4c02;
+
+  /* Workout types */
+  --w-easy: #2f9e44;
+  --w-long: #6741d9;
+  --w-tempo: #e67700;
+  --w-interval: #e03131;
+  --w-rest: #a8a29e;
+  --w-cross: #0c8599;
+
+  /* Charts: one series, and sleep stages as one blue ramp by depth (awake is the neutral) */
+  --chart-1: #2a78d6;
+  --sleep-deep: #1c5cab;
+  --sleep-light: #3987e5;
+  --sleep-rem: #86b6ef;
+  --sleep-awake: #cfccc5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --canvas: #111214;
+    --surface: #18191c;
+    --surface-2: #1f2024;
+    --surface-3: #27292e;
+    --line: #2a2c31;
+    --line-strong: #3a3d44;
+
+    --ink: #ededeb;
+    --ink-2: #b4b2ad;
+    --ink-3: #85837e;
+
+    --primary: #ededeb;
+    --primary-hover: #ffffff;
+    --primary-fg: #111214;
+
+    --accent: #7c9cff;
+    --accent-soft: #1d2745;
+    --accent-ink: #a9bdff;
+
+    --success: #51cf66;
+    --warning: #fcc419;
+    --danger: #ff6b6b;
+
+    --w-easy: #51cf66;
+    --w-long: #9775fa;
+    --w-tempo: #ffa94d;
+    --w-interval: #ff6b6b;
+    --w-rest: #6f6d69;
+    --w-cross: #3bc9db;
+
+    --chart-1: #3987e5;
+    --sleep-awake: #55534e;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-strava: var(--strava);
+
+  --color-w-easy: var(--w-easy);
+  --color-w-long: var(--w-long);
+  --color-w-tempo: var(--w-tempo);
+  --color-w-interval: var(--w-interval);
+  --color-w-rest: var(--w-rest);
+  --color-w-cross: var(--w-cross);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/*
+  The map's own controls (zoom, full screen, scale, attribution), restyled from MapLibre's white boxes to
+  the app's translucent panels. Its icons are black SVGs, inverted in dark mode. Not in a layer: MapLibre's
+  stylesheet is unlayered and would win over any layer.
+*/
+.map-frame:fullscreen,
+.map-frame.maplibregl-pseudo-fullscreen {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* The base-map switch sits in the top-right corner; the map's buttons go below it */
+.map-frame .maplibregl-ctrl-top-right {
+  top: 2.75rem;
+}
+.map-frame .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 0.375rem 0.625rem 0 0;
+}
+
+.map-frame .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+}
+.map-frame .maplibregl-ctrl-group button {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+.map-frame .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+.map-frame .maplibregl-ctrl button:not(:disabled):hover {
+  background-color: var(--surface-2);
+}
+/* A tap on the disabled location button reaches its group, which says how to allow the location (mapCore.tsx) */
+.map-frame .maplibregl-ctrl-geolocate:disabled {
+  pointer-events: none;
+}
+.map-frame .maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate:disabled) {
+  cursor: pointer;
+}
+
+/* On phones the attribution starts out spread across the bottom (it folds up once the map is moved) */
+@media (max-width: 639px) {
+  .map-frame .maplibregl-ctrl-bottom-left {
+    bottom: 1.75rem;
+  }
+}
+
+.map-frame .maplibregl-ctrl-scale {
+  border-color: var(--ink-3);
+  border-radius: 0 0 3px 3px;
+  background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--ink-2);
+  font-size: 10px;
+}
+
+.map-frame .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--ink-3);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.map-frame .maplibregl-ctrl-attrib a {
+  color: var(--ink-2);
+}
+.map-frame .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .map-frame .maplibregl-ctrl-icon,
+  .map-frame .maplibregl-ctrl-attrib-button {
+    filter: invert(0.9);
+  }
+  /* The location button's blue (finding, following) and red (failed) states keep their colors */
+  .map-frame .maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon,
+  .map-frame .maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon,
+  .map-frame .maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon,
+  .map-frame .maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon {
+    filter: none;
+  }
+}
+
+/* Summit selfies on the peak map (PeaksView) */
+.peak-photo-marker {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2.5px solid #fff;
+  border-radius: 9999px;
+  background: var(--surface-3);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.peak-photo-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+.peak-photo-marker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.peak-photo-marker:hover,
+.peak-photo-marker:focus-visible {
+  transform: scale(1.08);
+  z-index: 2;
+}
+.peak-photo-marker.is-selected {
+  border-color: var(--accent);
+  z-index: 3;
+}
+.peak-photo-marker.is-selected::after {
+  border-top-color: var(--accent);
+}
+.peak-photo-count {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--success);
+  color: #fff;
+  font: 600 11px/18px system-ui, sans-serif;
+  text-align: center;
+}
+.peak-photos-hidden .peak-photo-marker {
+  display: none;
+}
